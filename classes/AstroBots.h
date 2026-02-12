@@ -94,8 +94,8 @@ struct ShipBase {
 };
 
 // ===== Sample ships =====
-struct HunterShip : ShipBase {
-    HunterShip() { name = "Hunter"; }
+struct MahirShip : ShipBase {
+    MahirShip() { name = "Mahir"; }
     int SetupShip() override;
 };
 

@@ -96,30 +96,48 @@ void ShipBase::Run(int turn) {
 }
 
 // ===== Sample ship implementations =====
-int HunterShip::SetupShip() {
-    SCAN();
+int MahirShip::SetupShip() {
+
+    SCAN(); 
+
     IF_SEEN() {
-        // Always turn toward and pursue what we see
         TURN_TO_SCAN();
-        IF_SCAN_LE(500) {  // within phaser range: shoot
+        IF_SCAN_LE(500) {    
+            IF_SCAN_LE(200) {
+                TURN_TO_SCAN();
+                IF_SHIP_CAN_FIRE_PHASER() { FIRE_PHASER(); }
+                IF_SHIP_CAN_FIRE_PHOTON() { FIRE_PHOTON(); }
+                THRUST(2);
+            }
             IF_SHIP_CAN_FIRE_PHASER() {
                 FIRE_PHASER();
             }
             IF_SHIP_CAN_FIRE_PHOTON() {
-                FIRE_PHOTON();
+                FIRE_PHOTON(); 
             }
-        }
-        THRUST(2);  // close distance if not in range
-    } ELSE() {
-        THRUST(4);
-    }
-    IF_SHIP_FUEL_LE(40) {
-        SCAN();
-        IF_SCAN_LE(300) {  // Increased from 100 - look for fuel further away
-            TURN_TO_SCAN();
+
+        } ELSE() {
             THRUST(2);
         }
+    } ELSE() {
+        TURN_DEG(45); 
+        THRUST(2);
     }
+
+    IF_SHIP_DAMAGED() {
+        SCAN();
+        IF_SEEN() {
+            IF_SCAN_LE(350) {
+                
+                IF_SHIP_CAN_FIRE_PHASER() { FIRE_PHASER(); }
+                IF_SHIP_CAN_FIRE_PHOTON() { FIRE_PHOTON(); }
+            
+                THRUST(3);
+                TURN_DEG(45);
+            }
+        }
+    }
+
     return Finalize();
 }
 
@@ -147,7 +165,7 @@ int DroneShip::SetupShip() {
     return Finalize();
 }
 
-int MinerShip::SetupShip() {
+int GraemeShip::SetupShip() {
     // Move toward scanned objects and fire when close
     SCAN();
     IF_SEEN() {
@@ -170,7 +188,7 @@ int MinerShip::SetupShip() {
     return Finalize();
 }
 
-int GraemeShip::SetupShip() {
+int MinerShip::SetupShip() {
     SCAN();
     IF_SEEN() {
         IF_SCAN_LE(450) {  // Increased from 400 - be more cautious
@@ -205,7 +223,7 @@ AstroBots::~AstroBots() {
 
 std::vector<std::unique_ptr<ShipBase>> AstroBots::makeShips() {
     std::vector<std::unique_ptr<ShipBase>> v;
-    v.emplace_back(std::make_unique<HunterShip>());
+    v.emplace_back(std::make_unique<MahirShip>());
     v.emplace_back(std::make_unique<DroneShip>());
     v.emplace_back(std::make_unique<MinerShip>());
     v.emplace_back(std::make_unique<GraemeShip>());
